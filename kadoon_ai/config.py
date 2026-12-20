@@ -17,5 +17,5 @@ CHROMA_DIR = BASE_DIR / "chroma_db"               # vector index (built in Step 
 # --- RAG settings ---
 COLLECTION_NAME = "kadoon_knowledge"   # name of the Chroma collection
 TOP_K = 3                              # how many chunks to retrieve per question
-MAX_DISTANCE = 0.6                     # best match farther than this = "weak evidence"
+MAX_DISTANCE = 0.65                    # best match farther than this = "weak evidence"
                                        # (starting guess: we tune it with real numbers)
