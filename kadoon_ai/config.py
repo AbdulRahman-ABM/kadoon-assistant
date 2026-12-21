@@ -19,3 +19,5 @@ COLLECTION_NAME = "kadoon_knowledge"   # name of the Chroma collection
 TOP_K = 3                              # how many chunks to retrieve per question
 MAX_DISTANCE = 0.65                    # best match farther than this = "weak evidence"
                                        # (starting guess: we tune it with real numbers)
+
+RELATIVE_MARGIN = 0.15                                        

@@ -142,3 +142,43 @@ class BookingResult(BaseModel):
     patient_name: str | None = None
     phone_masked: str | None = None
     alternatives: list[SlotInfo] = Field(default_factory=list)  # offered when no_slots
+    
+    
+
+
+# ---------------------------------------------------------------------------
+# Graph: what the LLM must fill in (Step 4)
+# ---------------------------------------------------------------------------
+
+
+class RouteDecision(BaseModel):
+    """The router's structured decision."""
+
+    sector: Literal["dental", "beauty", "unknown"]
+    intent: Literal["info", "inventory", "booking", "smalltalk", "out_of_scope"]
+    reason: str = Field(description="One short sentence explaining the choice")
+
+
+class InventoryExtraction(BaseModel):
+    """What the LLM pulls out of the conversation for an inventory check."""
+
+    product: str | None = Field(
+        default=None, description="Product name or SKU the customer asked about, if any"
+    )
+    qty: int = Field(default=1, description="How many units; 1 if not stated")
+
+
+class BookingExtraction(BaseModel):
+    """What the LLM pulls out of the conversation for a booking. All optional."""
+
+    patient_name: str | None = Field(default=None, description="Customer's full name")
+    phone: str | None = Field(default=None, description="Customer's phone number")
+    reason: str | None = Field(default=None, description="Reason for the visit")
+    branch: str | None = Field(default=None, description="Olaya or Malaz, if mentioned")
+    preferred_date: str | None = Field(
+        default=None, description="Preferred date as YYYY-MM-DD, if mentioned"
+    )
+    consent_to_store_contact: bool | None = Field(
+        default=None,
+        description="True ONLY if the customer explicitly agreed to storing their contact details",
+    )

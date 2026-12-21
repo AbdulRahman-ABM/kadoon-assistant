@@ -3,7 +3,13 @@ from functools import lru_cache
 
 import chromadb
 
-from kadoon_ai.config import CHROMA_DIR, COLLECTION_NAME, MAX_DISTANCE, TOP_K
+from kadoon_ai.config import (
+    CHROMA_DIR,
+    COLLECTION_NAME,
+    MAX_DISTANCE,
+    RELATIVE_MARGIN,
+    TOP_K,
+)
 from kadoon_ai.schemas import RetrievedChunk
 
 
@@ -44,3 +50,15 @@ def retrieve(question: str, sector: str | None = None, k: int = TOP_K) -> list[R
 def is_confident(chunks: list[RetrievedChunk]) -> bool:
     """True if the best chunk is close enough to trust. False means 'weak evidence'."""
     return bool(chunks) and chunks[0].distance <= MAX_DISTANCE
+
+
+def select_context(chunks: list[RetrievedChunk]) -> list[RetrievedChunk]:
+    """Chunks worth showing to the LLM and citing.
+
+    Empty list = weak evidence (the caller should fall back / escalate).
+    Otherwise: the best chunk plus any others that are nearly as close.
+    """
+    if not is_confident(chunks):
+        return []
+    limit = min(MAX_DISTANCE, chunks[0].distance + RELATIVE_MARGIN)
+    return [chunk for chunk in chunks if chunk.distance <= limit]
